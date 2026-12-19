@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drag: your AI habit, in a pack</title>
+<meta name="description" content="A cigarette pack that floats on your Mac and launches your five favourite apps. AI apps burn down as you use up your quota. Free, local only.">
+<meta property="og:title" content="Drag: your AI habit, in a pack">
+<meta property="og:description" content="Five apps. One habit. A floating cigarette-pack launcher for macOS whose AI cigarettes burn down with your quota.">
+<meta property="og:image" content="pack.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Using a custom domain instead of USER.github.io/REPO? Put "user/repo" here so the download button finds the release. -->
+<meta name="drag-repo" content="">
+<style>
+@font-face{font-family:"Abril Fatface";src:url(fonts/abril.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url(fonts/instrument-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(fonts/instrument-600.woff2) format("woff2");font-display:swap}
+:root{--red:#720910;--ink:#0d0a09;--paper:#efe8da;--card:#ece7dc;--gold:#b08a4c;--ember:#ff3a12;--line:3px solid var(--ink);--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper);color:var(--ink);font:500 18px/1.45 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{border:var(--line);border-top:0;max-width:1320px;margin:0 auto;background:var(--paper)}
+a{color:inherit}
+::selection{background:var(--red);color:var(--paper)}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase}
+
+/* top strip: the spec line printed on the side of a pack */
+.strip{display:flex;flex-wrap:wrap;border-bottom:var(--line);background:var(--ink);color:var(--paper)}
+.strip span{padding:.55rem 1rem;border-right:1px solid #3a3330}
+.strip span:last-child{margin-left:auto;border-right:0;border-left:1px solid #3a3330}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;border-bottom:var(--line)}
+.hero-copy{padding:2.4rem 2.2rem 2.2rem;border-right:var(--line);display:flex;flex-direction:column;gap:1.4rem}
+.word{font:400 clamp(6rem,15vw,13.5rem)/.82 "Abril Fatface",Georgia,serif;letter-spacing:-.02em;color:var(--red);margin-left:-.06em;padding-bottom:.2em}
+.lede{font-size:clamp(1.6rem,2.6vw,2.3rem);line-height:1.08;font-weight:600;max-width:17ch}
+.sub{max-width:40ch}
+.cta{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.dl{display:inline-flex;align-items:center;gap:.8rem;padding:1.05rem 1.6rem;background:var(--red);color:var(--paper);text-decoration:none;font-weight:600;font-size:1.25rem;border:var(--line);box-shadow:7px 7px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.dl:hover{transform:translate(3px,3px);box-shadow:4px 4px 0 var(--ink)}
+.dl:active{transform:translate(7px,7px);box-shadow:0 0 0 var(--ink)}
+.dl svg{width:1.2em;height:1.2em}
+.cta .mono{line-height:1.6}
+.stage{position:relative;background:var(--card);min-height:560px;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 47px,#0d0a0912 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,#0d0a0912 47px 48px)}
+.stage iframe{position:absolute;left:50%;top:50%;width:340px;height:460px;transform:translate(-50%,-52%) scale(1.18);border:0;background:transparent}
+.stage .tag{position:absolute;left:0;bottom:0;padding:.5rem .8rem;background:var(--ink);color:var(--paper)}
+.stage .tag b{color:var(--ember);font-weight:600}
+
+/* scrolling warnings */
+.ticker{border-bottom:var(--line);overflow:hidden;white-space:nowrap;background:var(--paper)}
+.ticker div{display:inline-block;padding:.85rem 0;animation:tick 70s linear infinite;font-weight:600;font-size:1.05rem}
+.ticker span{padding:0 1.4rem}.ticker span::before{content:"✕";color:var(--red);margin-right:1.4rem}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* the warning panel */
+.warn{display:grid;grid-template-columns:auto 1fr;border-bottom:var(--line)}
+.warn .label{writing-mode:vertical-rl;transform:rotate(180deg);padding:1.2rem .8rem;background:var(--ink);color:var(--paper);text-align:center}
+.warn button{all:unset;cursor:pointer;display:block;padding:2.6rem 2.2rem;background:var(--card);border:14px solid var(--ink);margin:1.4rem;font:600 clamp(1.8rem,4.6vw,4rem)/1.08 "Instrument Sans",sans-serif;text-align:center}
+.warn button:hover{background:#fff}
+.warn small{display:block;margin-top:1.1rem}
+
+/* how it works */
+h2{font:400 clamp(2.6rem,6vw,5rem)/.95 "Abril Fatface",Georgia,serif;padding:2rem 2.2rem 1.6rem;border-bottom:var(--line)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:var(--line)}
+.step{padding:1.6rem 1.4rem 2rem;border-right:var(--line);display:flex;flex-direction:column;gap:.7rem}
+.step:last-child{border-right:0}
+.step .n{font:400 4.4rem/1 "Abril Fatface",serif;color:var(--red)}
+.step h3{font-size:1.35rem;line-height:1.15}
+.step:nth-child(2){background:var(--red);color:var(--paper)}.step:nth-child(2) .n{color:var(--paper)}
+
+/* ingredients table */
+.split{display:grid;grid-template-columns:1fr 1fr;border-bottom:var(--line)}
+.split > div{padding:2rem 2.2rem}
+.split > div:first-child{border-right:var(--line)}
+.split h3{font:400 2.4rem/1 "Abril Fatface",serif;margin-bottom:1.2rem}
+table{width:100%;border-collapse:collapse;border:var(--line)}
+td{padding:.7rem .9rem;border-bottom:1px solid var(--ink);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--mono);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;width:42%;border-right:1px solid var(--ink)}
+td b{font-size:1.15rem}
+.big0{font:400 2rem/1 "Abril Fatface",serif;color:var(--red)}
+ol.install{list-style:none;counter-reset:s;display:grid;gap:.9rem}
+ol.install li{counter-increment:s;display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:start}
+ol.install li::before{content:counter(s);display:grid;place-items:center;height:2.6rem;border:var(--line);font-weight:600;background:var(--paper)}
+code{font-family:var(--mono);font-size:.82em;background:var(--ink);color:var(--paper);padding:.12em .4em;word-break:break-all}
+.note{margin-top:1.2rem;padding:1rem;border:var(--line);background:#fff;font-size:.92rem}
+
+/* sources */
+.sources{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:var(--line)}
+.sources div{padding:1.6rem 1.6rem 1.9rem;border-right:var(--line)}
+.sources div:last-child{border-right:0}
+.sources h3{font-size:1.25rem;margin:.5rem 0 .4rem}
+.pill{display:inline-block;padding:.2rem .55rem;border:2px solid var(--ink)}
+.pill.real{background:var(--ink);color:var(--paper)}
+
+/* faq */
+details{border-bottom:var(--line)}
+summary{cursor:pointer;list-style:none;padding:1.2rem 2.2rem;font-weight:600;font-size:1.2rem;display:flex;justify-content:space-between;gap:1rem}
+summary::after{content:"+";font-family:var(--mono)}
+details[open] summary::after{content:"−"}
+details[open] summary{background:var(--ink);color:var(--paper)}
+details p{padding:1.2rem 2.2rem 1.6rem;max-width:70ch}
+
+/* final call + footer */
+.last{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2rem;padding:2.6rem 2.2rem;background:var(--red);color:var(--paper);border-bottom:var(--line)}
+.last p{font:400 clamp(2.2rem,5vw,4.4rem)/1 "Abril Fatface",serif}
+.last .dl{background:var(--paper);color:var(--ink)}
+footer{display:flex;flex-wrap:wrap;gap:1rem 2rem;justify-content:space-between;padding:1.4rem 2.2rem 1.8rem;font-size:.85rem}
+footer p{max-width:60ch}
+
+@media (max-width:900px){
+  .hero,.split{grid-template-columns:1fr}
+  .hero-copy,.split > div:first-child{border-right:0;border-bottom:var(--line)}
+  .stage{min-height:520px}
+  .steps,.sources{grid-template-columns:1fr 1fr}
+  .step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:var(--line)}
+  .sources div:nth-child(2){border-right:0}.sources div:last-child{grid-column:1/-1;border-top:var(--line)}
+  .last{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  html{font-size:16px}
+  .steps,.sources{grid-template-columns:1fr}
+  .step,.sources div{border-right:0;border-bottom:var(--line)}
+  .sources div:last-child{border-top:0}
+  .warn{grid-template-columns:1fr}.warn .label{writing-mode:initial;transform:none}
+  .warn button{margin:1rem;border-width:10px;padding:1.6rem 1.2rem}
+  .strip span:last-child{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="strip mono">
+  <span>Drag 0.1.0</span><span>macOS 13+</span><span>0.6 MB</span><span>Free</span><span>0 network calls</span><span>Satire</span>
+  <span>5 apps · 1 habit</span>
+</div>
+
+<header class="hero">
+  <div class="hero-copy">
+    <h1 class="word">Drag</h1>
+    <p class="lede">Your AI habit, in a pack.</p>
+    <p class="sub">A worn red cigarette pack floats over everything on your Mac. Each cigarette opens one of your five favourite apps. The AI ones are lit, and they burn down as you use up your quota.</p>
+    <div class="cta">
+      <a class="dl" data-download href="#install">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 3v13M5 10l7 7 7-7M4 21h16"/></svg>
+        Download for Mac
+      </a>
+      <span class="mono">Free · 0.6 MB · Apple silicon &amp; Intel<br>Not notarized yet, <a href="#install">see install</a></span>
+    </div>
+  </div>
+  <div class="stage">
+    <iframe src="pack/index.html?embed" title="The Drag pack, live. Hover a cigarette." loading="eager"></iframe>
+    <span class="tag mono">Live pack · <b>hover a cigarette</b></span>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+
+<section class="warn">
+  <div class="label mono">Warning</div>
+  <button id="warning" type="button" aria-live="polite">Quitting now greatly increases the risk of having to think<small class="mono">Click for another warning</small></button>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><span class="n">01</span><h3>Fill your pack</h3><p>On first run, pick five apps or websites. Any app works: your AI chats, your editor, your notes.</p></div>
+    <div class="step"><span class="n">02</span><h3>Watch them burn</h3><p>AI cigarettes stand lit, embers glowing. Their length is the quota you have left, for the session or the week.</p></div>
+    <div class="step"><span class="n">03</span><h3>Click to light up</h3><p>One click on a cigarette opens its app. It flares and takes a drag. Hover raises it out of the pack.</p></div>
+    <div class="step"><span class="n">04</span><h3>Count the damage</h3><p>Hover shows tokens smoked today and how much of each limit is gone. Drag it anywhere; <span class="mono">⌃⌥D</span> hides it.</p></div>
+  </div>
+</section>
+
+<section class="sources">
+  <div><span class="pill real mono">Real limits</span><h3>Claude</h3><p>Session and weekly limits, straight from Claude Code. One click on Connect in the setup window; Disconnect undoes it.</p></div>
+  <div><span class="pill real mono">Real limits</span><h3>Codex &amp; ChatGPT app</h3><p>Read from the session logs Codex already keeps on your Mac. Nothing to set up.</p></div>
+  <div><span class="pill mono">Estimate</span><h3>Everything else</h3><p>Gemini, Perplexity and friends keep no usage on your Mac, so their cigarettes burn by how often you open them. It says so.</p></div>
+</section>
+
+<section class="split" id="install">
+  <div>
+    <h3>Ingredients</h3>
+    <table>
+      <tr><td>Network calls</td><td><span class="big0">0</span></td></tr>
+      <tr><td>Passwords, keys, cookies read</td><td><span class="big0">0</span></td></tr>
+      <tr><td>Permissions asked</td><td><span class="big0">0</span></td></tr>
+      <tr><td>Reads</td><td>Local Claude Code and Codex logs, to count prompts and tokens. Nothing leaves your Mac.</td></tr>
+      <tr><td>Idle cost</td><td>Draws nothing while nothing moves</td></tr>
+      <tr><td>Price</td><td><b>Free</b></td></tr>
+      <tr><td>Nicotine</td><td>None. The habit is all yours.</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>Install</h3>
+    <ol class="install">
+      <li><span><a data-download href="#install">Download Drag.zip</a> and double-click it.</span></li>
+      <li><span>Drag <b>Drag.app</b> into Applications, then open it.</span></li>
+      <li><span>macOS will refuse at first: Drag is not notarized by Apple yet. Open <b>System Settings → Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b>.</span></li>
+      <li><span>Fill your pack, connect Claude if you use Claude Code, and start smoking.</span></li>
+    </ol>
+    <p class="note">Prefer the terminal? After moving it to Applications:<br><code>xattr -dr com.apple.quarantine /Applications/Drag.app</code></p>
+  </div>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <details><summary>Is this about real cigarettes?</summary><p>No. Drag is satire about how often we reach for AI. There is no tobacco in it, and nothing in it is about real illness. The warnings are about your habits, and they are mostly true.</p></details>
+  <details><summary>Does it read my chats?</summary><p>No. For Claude and Codex it reads the usage numbers those tools already write to your Mac, and counts prompts and tokens from their local logs. It never reads passwords, API keys or cookies, never calls private endpoints, and never connects to the internet.</p></details>
+  <details><summary>Why are some cigarettes marked "estimate"?</summary><p>Only Claude Code and Codex tell your Mac how much of your limit is left. Other AI apps do not, and Drag will not guess and call it a fact, so those cigarettes burn by how many times you opened them today.</p></details>
+  <details><summary>Why do I need to connect Claude?</summary><p>Claude Code hands its real limits only to a "status line" script. Connect adds Drag's script to Claude Code's settings after showing you the exact change, keeps any status line you already had working, and saves a backup. Limits update whenever you use Claude Code in a terminal.</p></details>
+  <details><summary>Will it slow my Mac down?</summary><p>It renders only while something moves: a hover, a click, a cigarette burning down. The rest of the time it is a still picture and uses nothing.</p></details>
+  <details><summary>Why is macOS warning me?</summary><p>Apple's notarization costs a developer account that Drag does not have yet. The app is the same either way; the install steps above get you past the warning.</p></details>
+</section>
+
+<section class="last">
+  <p>Go on. Just one.</p>
+  <a class="dl" data-download href="#install">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M12 3v13M5 10l7 7 7-7M4 21h16"/></svg>
+    Download for Mac
+  </a>
+</section>
+
+<footer class="mono">
+  <p>Drag is satire. Not affiliated with any AI company or tobacco company. App names belong to their owners; Drag only shows the icons your Mac already has.</p>
+  <p>Bundled: three.js (MIT), Abril Fatface &amp; Instrument Sans (SIL OFL)</p>
+</footer>
+
+<script>
+// The download button points at the newest GitHub Release asset, worked out from where this page is hosted:
+// USER.github.io/REPO/ -> github.com/USER/REPO/releases/latest/download/Drag.zip (a user site uses the USER.github.io repo).
+(() => {
+  const set = document.querySelector('meta[name="drag-repo"]').content.trim();
+  const host = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  const repo = set || (host ? `${host[1]}/${location.pathname.split('/').filter(Boolean)[0] || host[1] + '.github.io'}` : '');
+  if (repo) document.querySelectorAll('[data-download]').forEach(a => { a.href = `https://github.com/${repo}/releases/latest/download/Drag.zip`; });
+})();
+
+// Same voice as the warnings printed on the pack.
+const WARNINGS = [
+  ['Prompting seriously', 'harms your ability to', 'write your own emails'],
+  ['Quitting now greatly', 'increases the risk of', 'having to think'],
+  ['You are absolutely', 'right to put', 'this pack down'],
+  ['Side effects include', 'em dashes in texts', 'to your mother'],
+  ['Switching brands', 'does not count', 'as quitting'],
+  ['Pasting the error', 'back into the chat', 'is not debugging'],
+  ['Telling it to think', 'step by step does not', 'count as thinking'],
+  ['Great question!', 'Unfortunately, so', 'were the last forty'],
+  ['Contains 0% nicotine', 'and 100% of', 'your weekly limit'],
+  ['Withdrawal symptoms:', 'typing full sentences', 'into a search bar'],
+  ['Cold turkey is', 'just a nap until', 'your limit resets'],
+  ['Light one. Copy.', 'Paste. Light another.', 'Ship it to prod'],
+  ['Remember writing', 'a first draft', 'yourself? Neither'],
+  ['Your brain is still', 'installed. Try', 'opening it'],
+  ['Inhale the answer.', 'Exhale the confidence.', 'Verify nothing'],
+  ['Hitting your limit', 'is not willpower.', 'It is a paywall'],
+  ['Ask your manager if', 'a 4,000 word answer', 'is right for you'],
+  ['It said "Certainly!"', 'and you believed it.', 'Again'],
+];
+const line = w => w.join(' ');
+const ticker = document.getElementById('ticker');
+const runs = WARNINGS.map(w => `<span>${line(w)}</span>`).join('');
+ticker.innerHTML = runs + runs; // twice, so the loop is seamless
+
+const btn = document.getElementById('warning');
+let at = Math.random() * WARNINGS.length | 0;
+const show = () => { btn.firstChild.textContent = line(WARNINGS[at]); };
+show();
+btn.addEventListener('click', () => { at = (at + 1 + (Math.random() * (WARNINGS.length - 1) | 0)) % WARNINGS.length; show(); });
+</script>
+</body>
+</html>

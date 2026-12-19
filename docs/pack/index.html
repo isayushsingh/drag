@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Drag</title>
+<style>
+@font-face{font-family:"Abril Fatface";src:url(fonts/abril.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:500;src:url(fonts/instrument-500.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;src:url(fonts/instrument-600.woff2) format("woff2")}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+/* every position is a share of the panel, so Small, Medium and Large just resize the panel */
+#pack{position:absolute;inset:6% 4% 16% 4%}
+#tip{position:absolute;left:50%;bottom:2%;transform:translate(-50%,4px);max-width:94%;padding:.32em .95em;border-radius:1.1em;text-align:center;white-space:nowrap;font:500 max(11px,3.7vw)/1.35 "Instrument Sans",system-ui,sans-serif;color:#f4efe6;background:#171210e8;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+#tip.on{opacity:1;transform:translate(-50%,0)}
+#tip div{overflow:hidden;text-overflow:ellipsis}#tip b{font-weight:600}#tip .sub{font-size:.88em;color:#f4efe6b8}
+body.preview{background:linear-gradient(160deg,#5f7d8c,#c9a58a 60%,#6d4f52)}
+body.preview #panel{position:absolute;left:50%;top:50%;width:340px;height:460px;transform:translate(-50%,-50%)}
+#panel{position:absolute;inset:0}
+</style></head><body>
+<div id="panel"><canvas id="gl"></canvas><div id="pack"></div><div id="tip"></div></div>
+<script src="vendor/three.min.js"></script><script src="pack-scene.js"></script><script src="widget.js"></script>
+</body></html>
