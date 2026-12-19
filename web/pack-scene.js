@@ -92,7 +92,7 @@ function printed(w, hh, base, worn, n, draw) {
 function curl(g, x, y, s) { g.beginPath(); g.moveTo(x - s, y + s * .1); g.bezierCurveTo(x - s * .55, y - s * .45, x - s * .25, y + s * .45, x + s * .15, y); g.bezierCurveTo(x + s * .45, y - s * .33, x + s * .7, y - s * .2, x + s, y - s * .02); g.stroke(); }
 
 function create(cv, { warnings, layout, calm = false }) {
-  const state = { hov: -1, shut: false, warn: 0, mx: 0, my: 0, smokeUntil: 0, puff: -1, puffUntil: 0 };
+  const state = { hov: -1, shut: false, warn: 0, mx: 0, my: 0, smokeUntil: 0, smokeAlways: false, puff: -1, puffUntil: 0 };
   const R = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, powerPreference: 'low-power' });
   R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setClearColor(0, 0);
   R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = LOOK.exposure;
@@ -188,10 +188,11 @@ function create(cv, { warnings, layout, calm = false }) {
   // The name is printed on the paper just under the ash, reading upward, and moves down as the cigarette burns.
   // Canvas width wraps the tube; the middle of the canvas faces the viewer.
   const LW = 1280, LH = Math.round(LW * LABEL / (2 * Math.PI * R_CIG));
-  const paintLabel = (c, name) => { const x = c.ctx; x.clearRect(0, 0, LW, LH); c.label.needsUpdate = true; if (!name) return;
-    x.save(); x.translate(LW / 2, LH - 40); x.rotate(-Math.PI / 2); x.fillStyle = LOOK.red; x.textBaseline = 'alphabetic'; x.font = '600 150px "Instrument Sans",Helvetica,sans-serif';
+  // len: how much of the sleeve shows. A long name shrinks evenly to fit it; the sleeve is cropped from the top, never squashed.
+  const paintLabel = (c, name, len = LABEL) => { const x = c.ctx; c.len = len; x.clearRect(0, 0, LW, LH); c.label.needsUpdate = true; if (!name) return;
+    x.save(); x.translate(LW / 2, LH - 40); x.rotate(-Math.PI / 2); x.fillStyle = LOOK.red; x.textBaseline = 'alphabetic'; x.font = '600 118px "Instrument Sans",Helvetica,sans-serif';
     // centre the letters themselves (not the font box) on the tube's front line, the same line as the icon
-    const m = x.measureText(name), fit = Math.min(1, (LH - 80) / m.width); x.scale(fit, 1); x.fillText(name, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); x.restore(); };
+    const m = x.measureText(name), fit = Math.min(1, (LH * len / LABEL - 80) / m.width); x.scale(fit, fit); x.fillText(name, 0, (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); x.restore(); };
 
   // The app icon, upright, printed just under the ash. Fixed size: it moves down as the cigarette burns but never squeezes.
   const IW = 1280, IH = Math.round(IW * ICON / (2 * Math.PI * R_CIG));
@@ -215,15 +216,15 @@ function create(cv, { warnings, layout, calm = false }) {
     const ash = add(lit, ag, ashM, 0, .17); const top = add(ash, ashTop, ashM, 0, .26); top.rotation.x = -Math.PI / 2;
     const raw = add(tip, new T.CircleGeometry(R_CIG, 40), tobacco, 0, .001); raw.rotation.x = -Math.PI / 2;
     const parts = [body, pp, sleeve, badge, ash, em]; parts.forEach(m => m.userData.i = i); pack.add(g);
-    return { g, parts, pp, tip, lit, raw, em, ash, sleeve, badge, lc: Object.assign(lc, { ctx: lc.getContext('2d'), label }), ic: Object.assign(ic, { ctx: ic.getContext('2d'), icon, url: '' }), name: '', burns: false, left: 1, p: 1, l: 0, x: (i - (SLOTS - 1) / 2) * .985 };
+    return { g, parts, pp, tip, lit, raw, em, ash, sleeve, badge, lc: Object.assign(lc, { ctx: lc.getContext('2d'), label, len: LABEL }), ic: Object.assign(ic, { ctx: ic.getContext('2d'), icon, url: '' }), name: '', burns: false, left: 1, p: 1, l: 0, x: (i - (SLOTS - 1) / 2) * .985 };
   });
 
   const soft = rgb => { const c = canvas(128, 128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, `rgba(${rgb},1)`); q.addColorStop(.4, `rgba(${rgb},.45)`); q.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return texture(c); };
   const sprite = (tx, op, o = {}) => { const s = new T.Sprite(new T.SpriteMaterial(Object.assign({ map: tx, transparent: true, opacity: op, depthWrite: false }, o))); S.add(s); return s; };
   // Smoke: many small, very soft puffs that overlap into one thin wisp; a few big ones read as blobs over a dark desktop.
   const wisp = (() => { const c = canvas(128, 128), g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    [[0, .55], [.3, .3], [.6, .09], [1, 0]].forEach(([o, a]) => q.addColorStop(o, `rgba(196,196,200,${a})`)); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return texture(c); })();
-  const PUFFS = 16;
+    [[0, .55], [.3, .3], [.6, .09], [1, 0]].forEach(([o, a]) => q.addColorStop(o, `rgba(178,178,186,${a})`)); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return texture(c); })();
+  const PUFFS = 24;
   C.forEach((c, i) => { c.puffs = [...Array(PUFFS)].map((_, k) => { const s = sprite(wisp, 0); s.userData.a = (k / PUFFS + i * .13) % 1; s.userData.k = k; return s; }); });
   const floor = sprite(soft('12,9,8'), .42);
 
@@ -241,7 +242,8 @@ function create(cv, { warnings, layout, calm = false }) {
     if (warnShown !== state.warn) { warnShown = state.warn; front.repaint(); }
     const z = world(layout().pack), time = now / 1000;
     pos.x = to(pos.x, z.x, 7); pos.y = to(pos.y, z.y, 7); pos.s = to(pos.s, Math.min(z.h / 12.1, z.w / 8.8), 7); pos.lid = to(pos.lid, state.shut ? 0 : 1, 6);
-    pos.smoke = calm ? 0 : to(pos.smoke, now < state.smokeUntil ? 1 : 0, now < state.smokeUntil ? 2.5 : 1.2);
+    const smoking = state.smokeAlways || now < state.smokeUntil; // smokeAlways: demo recording only, it keeps frames running
+    pos.smoke = calm ? 0 : to(pos.smoke, smoking ? 1 : 0, smoking ? 2.5 : 1.2);
     tilt.scale.setScalar(pos.s); tilt.position.set(pos.x, pos.y, 0);
     tilt.rotation.x = to(tilt.rotation.x, .27 - state.my * .08, 7); tilt.rotation.y = to(tilt.rotation.y, -.42 + state.mx * .18, 7);
     lid.rotation.x = -1.9 * ease(pos.lid);
@@ -255,7 +257,11 @@ function create(cv, { warnings, layout, calm = false }) {
       let tipY = TIP_EMPTY + (TIP_FULL - TIP_EMPTY) * c.p;
       if (tipY > TIP_SHUT) tipY = TIP_SHUT + (tipY - TIP_SHUT) * open; // sinks so the lid can close over it
       const L = tipY - BASE - CORK; c.pp.scale.y = L; c.tip.position.y = CORK + L;
-      const top = c.ic.has ? ICON + .2 : .1, ll = Math.min(LABEL, Math.max(1.1, tipY + c.l - RIM - .1 - top)); c.sleeve.scale.y = ll; c.sleeve.position.y = -ll - top; c.badge.visible = c.ic.has;
+      // sized from the resting length, so name and icon ride up with the cigarette on hover instead of the sleeve stretching
+      const room = tipY - RIM - .1, icon = c.ic.has && room >= ICON + .2 + 1.1; // too short for both: keep the name, drop the icon
+      const top = icon ? ICON + .2 : .1, ll = Math.min(LABEL, Math.max(1.1, room - top)); c.sleeve.scale.y = ll; c.sleeve.position.y = -ll - top; c.badge.visible = icon;
+      c.lc.label.repeat.y = ll / LABEL; // the bottom of the label at its true size
+      if (Math.abs(ll - c.lc.len) > .06) paintLabel(c.lc, c.name, ll);
       c.g.position.set(c.x, BASE + c.l, .75);
       const out = c.burns && c.left > .004; c.lit.visible = c.burns; c.em.visible = out; c.raw.visible = !c.burns;
       const flare = state.puff === i && now < state.puffUntil; if (flare) moving = true;
@@ -269,7 +275,7 @@ function create(cv, { warnings, layout, calm = false }) {
       const amount = show ? Math.max(pos.smoke, c.flare ? 1 : 0) * (c.flare ? 1.7 : 1) : 0;
       c.puffs.forEach(p => { if (amount < .002) { p.material.opacity = 0; return; } moving = true; const sc = pos.s, q = p.userData.a = (p.userData.a + dt * (c.flare ? .32 : .2)) % 1;
         const sway = Math.sin(q * 5 + time * .9 + i * 2) * .38 * q + Math.sin(q * 11 - time * 1.3 + p.userData.k) * .08 * q;
-        p.position.set(v.x + sway * sc, v.y + (.35 + q * 3.4) * sc, v.z); p.scale.set((.16 + q * .9) * sc, (.22 + q * 1.1) * sc, 1); p.material.opacity = .17 * amount * Math.min(1, q * 6) * (1 - q) ** 1.8; });
+        p.position.set(v.x + sway * sc, v.y + (.3 + q * 2.2) * sc, v.z); p.scale.set((.22 + q * 1.2) * sc, (.3 + q * 1.4) * sc, 1); p.material.opacity = .6 * amount * Math.min(1, q * 6) * (1 - q) ** 1.8; });
     });
     pos.first = false; R.render(S, cam);
     if (moving) raf = requestAnimationFrame(frame); else last = 0;
@@ -283,7 +289,7 @@ function create(cv, { warnings, layout, calm = false }) {
   new ResizeObserver(size).observe(cv); size();
   return {
     state, wake, at,
-    setApps(list) { C.forEach((c, i) => { const a = list[i] || {}; c.burns = !!(a.name && a.lit); if (c.name !== (a.name || '')) { c.name = a.name || ''; paintLabel(c.lc, c.name); } const url = a.name && a.icon || ''; if (c.ic.url !== url) paintIcon(c.ic, url); }); wake(); },
+    setApps(list) { C.forEach((c, i) => { const a = list[i] || {}; c.burns = !!(a.name && a.lit); if (c.name !== (a.name || '')) { c.name = a.name || ''; paintLabel(c.lc, c.name, c.lc.len); } const url = a.name && a.icon || ''; if (c.ic.url !== url) paintIcon(c.ic, url); }); wake(); },
     setLeft(i, left) { if (C[i]) C[i].left = Math.max(0, Math.min(1, left)); wake(); },
     smoke(ms) { state.smokeUntil = Math.max(state.smokeUntil, performance.now() + ms); wake(); },
     puff(i) { state.puff = i; state.puffUntil = performance.now() + 2400; this.smoke(4500); },

@@ -182,6 +182,7 @@ final class PackController: NSObject, WKScriptMessageHandler {
     }
 
     func setKeepOpen(_ on: Bool) { run("drag.keepOpen(\(on))") }
+    func setSmokeAlways(_ on: Bool) { run("drag.smokeAlways(\(on))") } // demo recording only: breaks the idle rule on purpose
 
     /// Names printed on the cigarettes, and which ones are lit (have a usage source).
     /// `allLit`: demo mode lights every filled slot.

@@ -55,7 +55,7 @@ Slots are ids `"0"`…`"4"`, stored as JSON in the `slots` default. Usage, open 
 ## Rules that are easy to break
 
 1. **Clicks pass through empty space.** The panel ignores the mouse unless the pointer is on the pack itself. Do not swap the hit test for a rectangle.
-2. **Idle costs nothing.** `pack-scene.js` renders only while something moves. No idle float, no endless loop. Idle embers are a still frame; smoke drifts only for a few seconds after hover, a click or a usage change. The pointer timer runs only while the pointer is inside the panel.
+2. **Idle costs nothing.** `pack-scene.js` renders only while something moves. No idle float, no endless loop. Idle embers are a still frame; smoke drifts only for a few seconds after hover, a click or a usage change (except with `--demo`, for recordings, where it never stops). The pointer timer runs only while the pointer is inside the panel.
 3. **Never take focus.** The panel stays non-activating and cannot become key.
 4. **Never show a guess as a fact.** Claude and Codex show limits those tools report. The others only know how often Drag opened them, so their text says "estimate". If there is no data, say so.
 5. **Local only.** No network calls, no reading of tokens, cookies or keychain items, no calls to private usage endpoints.

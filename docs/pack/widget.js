@@ -1,7 +1,7 @@
 // Widget behaviour. Swift owns the window and the mouse; this file owns what the pack does.
 //
 // Swift calls:  drag.pointer(x, y) -> 'none' | 'pack' | 'cig'    drag.leave()    drag.click(x, y)
-//               drag.setApps([{id, name, lit}])   drag.setUsage([...])   drag.keepOpen(bool)   drag.card() -> PNG data URL
+//               drag.setApps([{id, name, lit}])   drag.setUsage([...])   drag.keepOpen(bool)   drag.smokeAlways(bool, demo only)   drag.card() -> PNG data URL
 // JS posts:     {type:'ready'}   {type:'open', id}   {type:'error', message}
 // Opened in a normal browser with no Swift behind it, it runs as a preview with sample data.
 (() => {
@@ -104,6 +104,7 @@ const drag = window.drag = {
   },
   setApps(list) { apps = [...Array(5)].map((_, i) => ({ id: String(i), name: '', lit: false, ...(list[i] || {}) })); if (pack) pack.setApps(apps); draw(); },
   setUsage(list) { list.forEach(u => { usage[u.id] = Object.assign(usage[u.id] || blank(), u); }); if (pack) pack.smoke(2500); draw(); },
+  smokeAlways(on) { if (pack) { pack.state.smokeAlways = !!on; pack.wake(); } },
   keepOpen(on) { keep = on; clearTimeout(closeT); if (on) { shut = false; draw(); } else closeSoon(); },
   card,
 };

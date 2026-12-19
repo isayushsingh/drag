@@ -22,6 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pack.onOpen = { [weak self] id in self?.open(slot: id) }
         pack.setApps(slots, allLit: isDemo)
         pack.setKeepOpen(defaults.bool(forKey: "keepOpen"))
+        if isDemo { pack.setSmokeAlways(true) }
         pack.show()
 
         setup.onDone = { [weak self] slots, length in self?.apply(slots: slots, length: length) }
